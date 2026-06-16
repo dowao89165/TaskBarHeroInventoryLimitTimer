@@ -24,7 +24,7 @@
             background-color: var(--bg-color);
             color: var(--text-main);
             margin: 0;
-            padding: 8px; /* 画面端の余白を狭めて縦を確保 */
+            padding: 8px;
             display: flex;
             justify-content: center;
         }
@@ -34,7 +34,7 @@
             width: 100%;
             background-color: var(--card-bg);
             border-radius: 10px;
-            padding: 12px 16px; /* 上下のパディングを縮小 */
+            padding: 12px 16px;
             box-shadow: 0 8px 32px rgba(0,0,0,0.6);
             border: 1px solid #1e2235;
             box-sizing: border-box;
@@ -42,14 +42,13 @@
 
         h1 {
             text-align: center;
-            font-size: 15px; /* サイズダウン */
+            font-size: 15px;
             margin: 0 0 6px 0;
             color: var(--accent-cyan);
             letter-spacing: 0.5px;
             font-weight: 800;
         }
 
-        /* 【使い方】トグル */
         .usage-details {
             margin-bottom: 8px;
         }
@@ -91,13 +90,12 @@
             display: block;
         }
 
-        /* 入力セクション（大幅に高さを圧縮） */
         .section-box {
             background-color: var(--panel-bg);
             border: 1px solid var(--border-color);
             border-radius: 6px;
-            padding: 6px 10px; /* パディングを極限まで薄く */
-            margin-bottom: 6px; /* ボックス間の隙間を縮小 */
+            padding: 6px 10px;
+            margin-bottom: 6px;
         }
 
         .section-title {
@@ -116,7 +114,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            margin-bottom: 3px; /* 行間を極薄に */
+            margin-bottom: 3px;
         }
         .input-row-layout:last-child { margin-bottom: 0; }
 
@@ -138,10 +136,10 @@
             background-color: #1c1e2e;
             border: 1px solid var(--border-color);
             color: white;
-            width: 55px; /* 少しスリムに */
+            width: 55px;
             font-size: 12px;
             font-weight: bold;
-            padding: 2px 4px; /* 入力欄を縦に潰す */
+            padding: 2px 4px;
             text-align: center;
             border-radius: 4px;
             outline: none;
@@ -161,7 +159,7 @@
 
         .btn {
             width: 100%;
-            padding: 10px; /* ボタンを少し細く */
+            padding: 10px;
             font-size: 14px;
             font-weight: bold;
             border: none;
@@ -183,7 +181,6 @@
             min-height: 14px;
         }
 
-        /* 結果表示パネル（ここも高さを最適化） */
         .result-list {
             display: flex;
             flex-direction: column;
@@ -193,15 +190,15 @@
         .result-panel {
             background-color: #0b0c10;
             border-radius: 5px;
-            padding: 6px 12px; /* 縦パディングをカット */
+            padding: 6px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border: 1px solid #1a1c2c;
         }
         .panel-inv { border-left: 4px solid var(--accent-blue); }
-        .panel-white { border-left: 4px solid var(--accent-orange); }
         .panel-blue { border-left: 4px solid var(--accent-pink); }
+        .panel-white { border-left: 4px solid var(--accent-orange); }
 
         .result-info {
             display: flex;
@@ -215,6 +212,7 @@
             font-weight: bold;
         }
         .panel-blue .result-title { color: #f472b6; }
+        .panel-white .result-title { color: #fdba74; }
 
         .duration-hint {
             font-size: 10px;
@@ -223,13 +221,13 @@
         }
 
         .time-stamp {
-            font-size: 20px; /* 少しコンパクトにして確実に一行に収める */
+            font-size: 20px;
             font-weight: bold;
             font-family: 'Courier New', Courier, monospace;
         }
         .panel-inv .time-stamp { color: #93c5fd; }
-        .panel-white .time-stamp { color: #fdba74; }
         .panel-blue .time-stamp { color: #f472b6; }
+        .panel-white .time-stamp { color: #fdba74; }
     </style>
 </head>
 <body>
@@ -245,7 +243,7 @@
                 <li>ルーンから各項目の補正値を登録</li>
                 <li>計測開始ボタンを押す</li>
             </ol>
-            <span class="note-text">※表示される時間は青箱CT開け直後にボスが青箱を100％ドロップする想定で計算している理論上の最短時間なので、実際にはかなり猶予があります。</span>
+            <span class="note-text">※表示される時間は理論上の最短時間なので、実際にはかなり猶予があります。</span>
         </div>
     </details>
 
@@ -254,14 +252,14 @@
         <div class="input-row-layout">
             <label>クリア時間</label>
             <div class="input-field-wrap">
-                <input type="number" id="clearTime" value="65" min="1">
+                <input type="number" id="clearTime" value="100" min="1">
                 <span>秒</span>
             </div>
         </div>
         <div class="input-row-layout">
             <label>追加インベントリ枠</label>
             <div class="input-field-wrap">
-                <input type="number" id="addInv" value="0" min="0">
+                <input type="number" id="addInv" value="84" min="0">
                 <span>枠</span>
             </div>
         </div>
@@ -279,14 +277,14 @@
         <div class="input-row-layout">
             <label>自動開封短縮</label>
             <div class="input-field-wrap">
-                <input type="number" id="blueOpenReduce" value="0" min="0">
+                <input type="number" id="blueOpenReduce" value="29" min="0">
                 <span>秒短縮</span>
             </div>
         </div>
         <div class="input-row-layout">
             <label>追加保管数</label>
             <div class="input-field-wrap">
-                <input type="number" id="blueMax" value="0" min="0">
+                <input type="number" id="blueMax" value="7" min="0">
                 <span>個拡張</span>
             </div>
         </div>
@@ -304,14 +302,14 @@
         <div class="input-row-layout">
             <label>自動開封短縮</label>
             <div class="input-field-wrap">
-                <input type="number" id="whiteOpenReduce" value="0" min="0">
+                <input type="number" id="whiteOpenReduce" value="55" min="0">
                 <span>秒短縮</span>
             </div>
         </div>
         <div class="input-row-layout">
             <label>追加保管数</label>
             <div class="input-field-wrap">
-                <input type="number" id="whiteMax" value="0" min="0">
+                <input type="number" id="whiteMax" value="4" min="0">
                 <span>個拡張</span>
             </div>
         </div>
@@ -332,14 +330,6 @@
             <div class="time-stamp" id="invDisplay">--:--</div>
         </div>
 
-        <div class="result-panel panel-white">
-            <div class="result-info">
-                <div class="result-title">⬜ 白箱保管枠が埋まる時刻</div>
-                <div class="duration-hint" id="whiteHint">（残り --時間--分）</div>
-            </div>
-            <div class="time-stamp" id="whiteDisplay">--:--</div>
-        </div>
-
         <div class="result-panel panel-blue">
             <div class="result-info">
                 <div class="result-title">🔥 青箱保管枠が埋まる時刻</div>
@@ -347,47 +337,51 @@
             </div>
             <div class="time-stamp" id="blueDisplay">--:--</div>
         </div>
+
+        <div class="result-panel panel-white">
+            <div class="result-info">
+                <div class="result-title">⬜ 白箱保管枠が埋まる時刻</div>
+                <div class="duration-hint" id="whiteHint">（残り --時間--分）</div>
+            </div>
+            <div class="time-stamp" id="whiteDisplay">--:--</div>
+        </div>
     </div>
 </div>
 
 <script>
-    // 記憶する入力欄のIDリスト
     const inputIds = [
         'clearTime', 'addInv', 
         'blueCT', 'blueOpenReduce', 'blueMax', 
         'whiteCT', 'whiteOpenReduce', 'whiteMax'
     ];
 
-    // ページ読み込み時に保存された値を復元、かつ変更時に自動保存
     window.addEventListener('DOMContentLoaded', () => {
         inputIds.forEach(id => {
             const inputEl = document.getElementById(id);
             if (!inputEl) return;
 
-            // ローカルストレージから復元
-            const savedValue = localStorage.getItem('tbh_timer_' + id);
+            const savedValue = localStorage.getItem('tbh_timer_v5_fixed_' + id);
             if (savedValue !== null) {
                 inputEl.value = savedValue;
             }
 
-            // 値が変更されたら即時保存するイベントを設定
             inputEl.addEventListener('input', () => {
-                localStorage.setItem('tbh_timer_' + id, inputEl.value);
+                localStorage.setItem('tbh_timer_v5_fixed_' + id, inputEl.value);
             });
         });
     });
 
     function calculateLimitTime() {
-        const clearTime = parseInt(document.getElementById('clearTime').value) || 65;
-        const addInv = parseInt(document.getElementById('addInv').value) || 0;
+        const clearTime = parseInt(document.getElementById('clearTime').value) || 100;
+        const addInv = parseInt(document.getElementById('addInv').value) || 84;
         
         const blueCTMin = parseInt(document.getElementById('blueCT').value) || 7;
         const whiteCTMin = parseInt(document.getElementById('whiteCT').value) || 5;
         
-        const blueOpenReduce = parseInt(document.getElementById('blueOpenReduce').value) || 0;
-        const whiteOpenReduce = parseInt(document.getElementById('whiteOpenReduce').value) || 0;
-        const blueMaxAdd = parseInt(document.getElementById('blueMax').value) || 0;
-        const whiteMaxAdd = parseInt(document.getElementById('whiteMax').value) || 0;
+        const blueOpenReduce = parseInt(document.getElementById('blueOpenReduce').value) || 29;
+        const whiteOpenReduce = parseInt(document.getElementById('whiteOpenReduce').value) || 55;
+        const blueMaxAdd = parseInt(document.getElementById('blueMax').value) || 7;
+        const whiteMaxAdd = parseInt(document.getElementById('whiteMax').value) || 4;
         
         const totalInv = 20 + addInv;
         const totalWhiteStorage = 5 + whiteMaxAdd;
@@ -396,68 +390,78 @@
         const actualWhiteOpen = Math.max(1, 300 - whiteOpenReduce); 
         const actualBlueOpen = Math.max(1, 600 - blueOpenReduce);   
 
-        const whiteDropInterval = whiteCTMin * 60; 
+        const whiteCoolDown = whiteCTMin * 60; 
         const blueCoolDown = blueCTMin * 60;      
-        const blueDropInterval = Math.ceil(blueCoolDown / clearTime) * clearTime;
 
-        let simSeconds = 0;
-        let inventoryCount = 0;
-        let whiteStorageCount = 0;
-        let blueStorageCount = 0;
+        let currentSeconds = 0;
+        let inventoryCount = 0; 
 
-        let whiteOpeningQueue = [];
-        let blueOpeningQueue = [];
+        let whiteStorageQueue = [];
+        let blueStorageQueue = [];
 
         let invLimitSec = Infinity;
         let whiteLimitSec = Infinity;
         let blueLimitSec = Infinity;
 
-        while (simSeconds < 172800) {
-            whiteOpeningQueue = whiteOpeningQueue.map(t => t - 1);
-            blueOpeningQueue = blueOpeningQueue.map(t => t - 1);
+        let lastBlueDropTime = -blueCoolDown; 
 
-            while (whiteOpeningQueue.length > 0 && whiteOpeningQueue[0] <= 0) {
-                whiteOpeningQueue.shift();
+        whiteStorageQueue.push(actualWhiteOpen);
+
+        while (currentSeconds < 172800) {
+            currentSeconds++;
+
+            if (whiteStorageQueue.length > 0) {
+                whiteStorageQueue[0]--;
+            }
+            if (blueStorageQueue.length > 0) {
+                blueStorageQueue[0]--;
+            }
+
+            if (whiteStorageQueue.length > 0 && whiteStorageQueue[0] <= 0) {
                 if (inventoryCount < totalInv) {
-                    inventoryCount++;
-                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = simSeconds;
-                } else {
-                    if (whiteStorageCount < totalWhiteStorage) {
-                        whiteStorageCount++;
-                    } else {
-                        if (whiteLimitSec === Infinity) whiteLimitSec = simSeconds;
-                    }
+                    whiteStorageQueue.shift(); 
+                    inventoryCount++; 
+                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = currentSeconds;
                 }
             }
 
-            while (blueOpeningQueue.length > 0 && blueOpeningQueue[0] <= 0) {
-                blueOpeningQueue.shift();
+            if (blueStorageQueue.length > 0 && blueStorageQueue[0] <= 0) {
                 if (inventoryCount < totalInv) {
-                    inventoryCount++;
-                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = simSeconds;
+                    blueStorageQueue.shift(); 
+                    inventoryCount++; 
+                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = currentSeconds;
+                }
+            }
+
+            if (currentSeconds > 0 && currentSeconds % whiteCoolDown === 0) {
+                if (whiteStorageQueue.length < totalWhiteStorage) {
+                    whiteStorageQueue.push(actualWhiteOpen);
                 } else {
-                    if (blueStorageCount < totalBlueStorage) {
-                        blueStorageCount++;
+                    if (whiteLimitSec === Infinity) whiteLimitSec = currentSeconds;
+                }
+            }
+
+            if (currentSeconds > 0 && currentSeconds % clearTime === 0) {
+                if (currentSeconds - lastBlueDropTime >= blueCoolDown) {
+                    if (blueStorageQueue.length < totalBlueStorage) {
+                        blueStorageQueue.push(actualBlueOpen);
+                        lastBlueDropTime = currentSeconds;
                     } else {
-                        if (blueLimitSec === Infinity) blueLimitSec = simSeconds;
+                        if (blueLimitSec === Infinity) blueLimitSec = currentSeconds;
                     }
                 }
             }
 
             if (invLimitSec !== Infinity && whiteLimitSec !== Infinity && blueLimitSec !== Infinity) break;
-
-            if (simSeconds > 0 && simSeconds % whiteDropInterval === 0) whiteOpeningQueue.push(actualWhiteOpen);
-            if (simSeconds > 0 && simSeconds % blueDropInterval === 0) blueOpeningQueue.push(actualBlueOpen);
-
-            simSeconds++;
         }
 
         const now = new Date();
         document.getElementById('startTimeLog').innerText = `計測開始時刻 ➔ ${formatDate(now)}`;
 
+        // 正しく連動させて出力
         renderRow(now, invLimitSec, 'invDisplay', 'invHint');
-        renderRow(now, whiteLimitSec, 'whiteDisplay', 'whiteHint');
         renderRow(now, blueLimitSec, 'blueDisplay', 'blueHint');
+        renderRow(now, whiteLimitSec, 'whiteDisplay', 'whiteHint');
     }
 
     function renderRow(nowDate, limitSeconds, displayId, hintId) {
