@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TBHインベントリ限界タイマー</title>
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: #141622;
+            --panel-bg: #0f111a;
+            --accent-cyan: #06b6d4;
+            --accent-blue: #3b82f6;
+            --accent-orange: #f97316;
+            --accent-pink: #ec4899;
+            --accent-purple: #8b5cf6;
+            --text-main: #f3f4f6;
+            --text-sub: #9ca3af;
+            --border-color: #222538;
+        }
+
+        body {
+            font-family: 'Segoe UI', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 8px; /* 画面端の余白を狭めて縦を確保 */
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 440px;
+            width: 100%;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 12px 16px; /* 上下のパディングを縮小 */
+            box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+            border: 1px solid #1e2235;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 15px; /* サイズダウン */
+            margin: 0 0 6px 0;
+            color: var(--accent-cyan);
+            letter-spacing: 0.5px;
+            font-weight: 800;
+        }
+
+        /* 【使い方】トグル */
+        .usage-details {
+            margin-bottom: 8px;
+        }
+
+        .usage-summary {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--accent-purple);
+            cursor: pointer;
+            outline: none;
+            user-select: none;
+            text-align: center;
+            list-style: none;
+        }
+        .usage-summary::-webkit-details-marker { display: none; }
+        .usage-summary:hover { opacity: 0.8; }
+
+        .usage-content {
+            background-color: #0b0c10;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-top: 5px;
+            font-size: 11px;
+            color: var(--text-sub);
+            line-height: 1.5;
+        }
+        .usage-content ol {
+            margin: 0 0 6px 0;
+            padding-left: 16px;
+            color: var(--text-main);
+        }
+        .usage-content li { margin-bottom: 2px; }
+        .note-text {
+            color: #94a3b8;
+            border-top: 1px dashed #222538;
+            padding-top: 4px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* 入力セクション（大幅に高さを圧縮） */
+        .section-box {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 10px; /* パディングを極限まで薄く */
+            margin-bottom: 6px; /* ボックス間の隙間を縮小 */
+        }
+
+        .section-title {
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            color: var(--text-sub);
+        }
+        .title-blue { color: var(--accent-blue); border-left: 3px solid var(--accent-blue); padding-left: 5px; }
+        .title-white { color: #e5e7eb; border-left: 3px solid #e5e7eb; padding-left: 5px; }
+        .title-base { color: var(--accent-cyan); border-left: 3px solid var(--accent-cyan); padding-left: 5px; }
+
+        .input-row-layout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 3px; /* 行間を極薄に */
+        }
+        .input-row-layout:last-child { margin-bottom: 0; }
+
+        .input-row-layout label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #d1d5db;
+        }
+
+        .input-field-wrap {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            justify-content: flex-end;
+            width: 160px;
+        }
+
+        .input-field-wrap input {
+            background-color: #1c1e2e;
+            border: 1px solid var(--border-color);
+            color: white;
+            width: 55px; /* 少しスリムに */
+            font-size: 12px;
+            font-weight: bold;
+            padding: 2px 4px; /* 入力欄を縦に潰す */
+            text-align: center;
+            border-radius: 4px;
+            outline: none;
+        }
+        .input-field-wrap input:focus { border-color: var(--accent-cyan); }
+
+        .input-field-wrap span {
+            font-size: 10px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            width: 45px;
+        }
+
+        .btn-container {
+            margin: 10px 0 6px 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px; /* ボタンを少し細く */
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            color: white;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+            transition: all 0.1s;
+        }
+        .btn:active { transform: scale(0.99); }
+
+        .start-time-log {
+            text-align: center;
+            font-size: 11px;
+            color: var(--accent-purple);
+            margin-bottom: 6px;
+            font-weight: bold;
+            min-height: 14px;
+        }
+
+        /* 結果表示パネル（ここも高さを最適化） */
+        .result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .result-panel {
+            background-color: #0b0c10;
+            border-radius: 5px;
+            padding: 6px 12px; /* 縦パディングをカット */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #1a1c2c;
+        }
+        .panel-inv { border-left: 4px solid var(--accent-blue); }
+        .panel-white { border-left: 4px solid var(--accent-orange); }
+        .panel-blue { border-left: 4px solid var(--accent-pink); }
+
+        .result-info {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .result-title {
+            font-size: 11px;
+            color: var(--text-sub);
+            font-weight: bold;
+        }
+        .panel-blue .result-title { color: #f472b6; }
+
+        .duration-hint {
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 1px;
+        }
+
+        .time-stamp {
+            font-size: 20px; /* 少しコンパクトにして確実に一行に収める */
+            font-weight: bold;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .panel-inv .time-stamp { color: #93c5fd; }
+        .panel-white .time-stamp { color: #fdba74; }
+        .panel-blue .time-stamp { color: #f472b6; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⏳ TBHインベントリ限界タイマー</h1>
+
+    <details class="usage-details">
+        <summary class="usage-summary">▼ 【使い方】を表示</summary>
+        <div class="usage-content">
+            <ol>
+                <li>周回ステージのクリア時間を登録</li>
+                <li>ルーンから各項目の補正値を登録</li>
+                <li>計測開始ボタンを押す</li>
+            </ol>
+            <span class="note-text">※表示される時間は青箱CT開け直後にボスが青箱を100％ドロップする想定で計算している理論上の最短時間なので、実際にはかなり猶予があります。</span>
+        </div>
+    </details>
+
+    <div class="section-box">
+        <div class="section-title title-base">基礎設定</div>
+        <div class="input-row-layout">
+            <label>クリア時間</label>
+            <div class="input-field-wrap">
+                <input type="number" id="clearTime" value="65" min="1">
+                <span>秒</span>
+            </div>
+        </div>
+        <div class="input-row-layout">
+            <label>追加インベントリ枠</label>
+            <div class="input-field-wrap">
+                <input type="number" id="addInv" value="0" min="0">
+                <span>枠</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <div class="section-title title-blue">🟦 青箱設定 (初期: 600秒 / 保管: 5)</div>
+        <div class="input-row-layout">
+            <label>ドロップ間隔CT</label>
+            <div class="input-field-wrap">
+                <input type="number" id="blueCT" value="7" min="1">
+                <span>分</span>
+            </div>
+        </div>
+        <div class="input-row-layout">
+            <label>自動開封短縮</label>
+            <div class="input-field-wrap">
+                <input type="number" id="blueOpenReduce" value="0" min="0">
+                <span>秒短縮</span>
+            </div>
+        </div>
+        <div class="input-row-layout">
+            <label>追加保管数</label>
+            <div class="input-field-wrap">
+                <input type="number" id="blueMax" value="0" min="0">
+                <span>個拡張</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <div class="section-title title-white">⬜ 白箱設定 (初期: 300秒 / 保管: 5)</div>
+        <div class="input-row-layout">
+            <label>ドロップ間隔CT</label>
+            <div class="input-field-wrap">
+                <input type="number" id="whiteCT" value="5" min="1">
+                <span>分</span>
+            </div>
+        </div>
+        <div class="input-row-layout">
+            <label>自動開封短縮</label>
+            <div class="input-field-wrap">
+                <input type="number" id="whiteOpenReduce" value="0" min="0">
+                <span>秒短縮</span>
+            </div>
+        </div>
+        <div class="input-row-layout">
+            <label>追加保管数</label>
+            <div class="input-field-wrap">
+                <input type="number" id="whiteMax" value="0" min="0">
+                <span>個拡張</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="btn-container">
+        <button class="btn" onclick="calculateLimitTime()">⚔️ 最短時刻を計測開始</button>
+    </div>
+
+    <div class="start-time-log" id="startTimeLog"></div>
+
+    <div class="result-list">
+        <div class="result-panel panel-inv">
+            <div class="result-info">
+                <div class="result-title">📦 インベントリが埋まる時刻</div>
+                <div class="duration-hint" id="invHint">（残り --時間--分）</div>
+            </div>
+            <div class="time-stamp" id="invDisplay">--:--</div>
+        </div>
+
+        <div class="result-panel panel-white">
+            <div class="result-info">
+                <div class="result-title">⬜ 白箱保管枠が埋まる時刻</div>
+                <div class="duration-hint" id="whiteHint">（残り --時間--分）</div>
+            </div>
+            <div class="time-stamp" id="whiteDisplay">--:--</div>
+        </div>
+
+        <div class="result-panel panel-blue">
+            <div class="result-info">
+                <div class="result-title">🔥 青箱保管枠が埋まる時刻</div>
+                <div class="duration-hint" id="blueHint">（残り --時間--分）</div>
+            </div>
+            <div class="time-stamp" id="blueDisplay">--:--</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 記憶する入力欄のIDリスト
+    const inputIds = [
+        'clearTime', 'addInv', 
+        'blueCT', 'blueOpenReduce', 'blueMax', 
+        'whiteCT', 'whiteOpenReduce', 'whiteMax'
+    ];
+
+    // ページ読み込み時に保存された値を復元、かつ変更時に自動保存
+    window.addEventListener('DOMContentLoaded', () => {
+        inputIds.forEach(id => {
+            const inputEl = document.getElementById(id);
+            if (!inputEl) return;
+
+            // ローカルストレージから復元
+            const savedValue = localStorage.getItem('tbh_timer_' + id);
+            if (savedValue !== null) {
+                inputEl.value = savedValue;
+            }
+
+            // 値が変更されたら即時保存するイベントを設定
+            inputEl.addEventListener('input', () => {
+                localStorage.setItem('tbh_timer_' + id, inputEl.value);
+            });
+        });
+    });
+
+    function calculateLimitTime() {
+        const clearTime = parseInt(document.getElementById('clearTime').value) || 65;
+        const addInv = parseInt(document.getElementById('addInv').value) || 0;
+        
+        const blueCTMin = parseInt(document.getElementById('blueCT').value) || 7;
+        const whiteCTMin = parseInt(document.getElementById('whiteCT').value) || 5;
+        
+        const blueOpenReduce = parseInt(document.getElementById('blueOpenReduce').value) || 0;
+        const whiteOpenReduce = parseInt(document.getElementById('whiteOpenReduce').value) || 0;
+        const blueMaxAdd = parseInt(document.getElementById('blueMax').value) || 0;
+        const whiteMaxAdd = parseInt(document.getElementById('whiteMax').value) || 0;
+        
+        const totalInv = 20 + addInv;
+        const totalWhiteStorage = 5 + whiteMaxAdd;
+        const totalBlueStorage = 5 + blueMaxAdd;
+
+        const actualWhiteOpen = Math.max(1, 300 - whiteOpenReduce); 
+        const actualBlueOpen = Math.max(1, 600 - blueOpenReduce);   
+
+        const whiteDropInterval = whiteCTMin * 60; 
+        const blueCoolDown = blueCTMin * 60;      
+        const blueDropInterval = Math.ceil(blueCoolDown / clearTime) * clearTime;
+
+        let simSeconds = 0;
+        let inventoryCount = 0;
+        let whiteStorageCount = 0;
+        let blueStorageCount = 0;
+
+        let whiteOpeningQueue = [];
+        let blueOpeningQueue = [];
+
+        let invLimitSec = Infinity;
+        let whiteLimitSec = Infinity;
+        let blueLimitSec = Infinity;
+
+        while (simSeconds < 172800) {
+            whiteOpeningQueue = whiteOpeningQueue.map(t => t - 1);
+            blueOpeningQueue = blueOpeningQueue.map(t => t - 1);
+
+            while (whiteOpeningQueue.length > 0 && whiteOpeningQueue[0] <= 0) {
+                whiteOpeningQueue.shift();
+                if (inventoryCount < totalInv) {
+                    inventoryCount++;
+                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = simSeconds;
+                } else {
+                    if (whiteStorageCount < totalWhiteStorage) {
+                        whiteStorageCount++;
+                    } else {
+                        if (whiteLimitSec === Infinity) whiteLimitSec = simSeconds;
+                    }
+                }
+            }
+
+            while (blueOpeningQueue.length > 0 && blueOpeningQueue[0] <= 0) {
+                blueOpeningQueue.shift();
+                if (inventoryCount < totalInv) {
+                    inventoryCount++;
+                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = simSeconds;
+                } else {
+                    if (blueStorageCount < totalBlueStorage) {
+                        blueStorageCount++;
+                    } else {
+                        if (blueLimitSec === Infinity) blueLimitSec = simSeconds;
+                    }
+                }
+            }
+
+            if (invLimitSec !== Infinity && whiteLimitSec !== Infinity && blueLimitSec !== Infinity) break;
+
+            if (simSeconds > 0 && simSeconds % whiteDropInterval === 0) whiteOpeningQueue.push(actualWhiteOpen);
+            if (simSeconds > 0 && simSeconds % blueDropInterval === 0) blueOpeningQueue.push(actualBlueOpen);
+
+            simSeconds++;
+        }
+
+        const now = new Date();
+        document.getElementById('startTimeLog').innerText = `計測開始時刻 ➔ ${formatDate(now)}`;
+
+        renderRow(now, invLimitSec, 'invDisplay', 'invHint');
+        renderRow(now, whiteLimitSec, 'whiteDisplay', 'whiteHint');
+        renderRow(now, blueLimitSec, 'blueDisplay', 'blueHint');
+    }
+
+    function renderRow(nowDate, limitSeconds, displayId, hintId) {
+        if (limitSeconds === Infinity) {
+            document.getElementById(displayId).innerText = "∞";
+            document.getElementById(hintId).innerText = "（永続セーフ）";
+            return;
+        }
+        const targetDate = new Date(nowDate.getTime() + limitSeconds * 1000);
+        document.getElementById(displayId).innerText = formatTime(targetDate);
+        document.getElementById(hintId).innerText = `（残り ${convertToHoursText(limitSeconds)}）`;
+    }
+
+    function formatDate(date) {
+        return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}:${date.getSeconds().toString().padStart(2, '0')}`;
+    }
+
+    function formatTime(date) {
+        return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+    }
+
+    function convertToHoursText(totalSeconds) {
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        return h > 0 ? `${h}h${m}m` : `${m}m`;
+    }
+</script>
+</body>
+</html>
