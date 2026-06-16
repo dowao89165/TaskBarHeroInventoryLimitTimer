@@ -197,8 +197,8 @@
             border: 1px solid #1a1c2c;
         }
         .panel-inv { border-left: 4px solid var(--accent-blue); }
-        .panel-blue { border-left: 4px solid var(--accent-pink); }
         .panel-white { border-left: 4px solid var(--accent-orange); }
+        .panel-blue { border-left: 4px solid var(--accent-pink); }
 
         .result-info {
             display: flex;
@@ -212,7 +212,6 @@
             font-weight: bold;
         }
         .panel-blue .result-title { color: #f472b6; }
-        .panel-white .result-title { color: #fdba74; }
 
         .duration-hint {
             font-size: 10px;
@@ -226,8 +225,8 @@
             font-family: 'Courier New', Courier, monospace;
         }
         .panel-inv .time-stamp { color: #93c5fd; }
-        .panel-blue .time-stamp { color: #f472b6; }
         .panel-white .time-stamp { color: #fdba74; }
+        .panel-blue .time-stamp { color: #f472b6; }
     </style>
 </head>
 <body>
@@ -243,7 +242,7 @@
                 <li>ルーンから各項目の補正値を登録</li>
                 <li>計測開始ボタンを押す</li>
             </ol>
-            <span class="note-text">※表示される時間は理論上の最短時間なので、実際にはかなり猶予があります。</span>
+            <span class="note-text">※表示される時間は青箱CT開け直後にボスが青箱を100％ドロップする想定で計算している理論上の最短時間なので、実際にはかなり猶予があります。</span>
         </div>
     </details>
 
@@ -252,14 +251,14 @@
         <div class="input-row-layout">
             <label>クリア時間</label>
             <div class="input-field-wrap">
-                <input type="number" id="clearTime" value="100" min="1">
+                <input type="number" id="clearTime" value="65" min="1">
                 <span>秒</span>
             </div>
         </div>
         <div class="input-row-layout">
             <label>追加インベントリ枠</label>
             <div class="input-field-wrap">
-                <input type="number" id="addInv" value="84" min="0">
+                <input type="number" id="addInv" value="0" min="0">
                 <span>枠</span>
             </div>
         </div>
@@ -277,14 +276,14 @@
         <div class="input-row-layout">
             <label>自動開封短縮</label>
             <div class="input-field-wrap">
-                <input type="number" id="blueOpenReduce" value="29" min="0">
+                <input type="number" id="blueOpenReduce" value="0" min="0">
                 <span>秒短縮</span>
             </div>
         </div>
         <div class="input-row-layout">
             <label>追加保管数</label>
             <div class="input-field-wrap">
-                <input type="number" id="blueMax" value="7" min="0">
+                <input type="number" id="blueMax" value="0" min="0">
                 <span>個拡張</span>
             </div>
         </div>
@@ -302,14 +301,14 @@
         <div class="input-row-layout">
             <label>自動開封短縮</label>
             <div class="input-field-wrap">
-                <input type="number" id="whiteOpenReduce" value="55" min="0">
+                <input type="number" id="whiteOpenReduce" value="0" min="0">
                 <span>秒短縮</span>
             </div>
         </div>
         <div class="input-row-layout">
             <label>追加保管数</label>
             <div class="input-field-wrap">
-                <input type="number" id="whiteMax" value="4" min="0">
+                <input type="number" id="whiteMax" value="0" min="0">
                 <span>個拡張</span>
             </div>
         </div>
@@ -360,28 +359,28 @@
             const inputEl = document.getElementById(id);
             if (!inputEl) return;
 
-            const savedValue = localStorage.getItem('tbh_timer_v5_fixed_' + id);
+            const savedValue = localStorage.getItem('tbh_timer_' + id);
             if (savedValue !== null) {
                 inputEl.value = savedValue;
             }
 
             inputEl.addEventListener('input', () => {
-                localStorage.setItem('tbh_timer_v5_fixed_' + id, inputEl.value);
+                localStorage.setItem('tbh_timer_' + id, inputEl.value);
             });
         });
     });
 
     function calculateLimitTime() {
-        const clearTime = parseInt(document.getElementById('clearTime').value) || 100;
-        const addInv = parseInt(document.getElementById('addInv').value) || 84;
+        const clearTime = parseInt(document.getElementById('clearTime').value) || 65;
+        const addInv = parseInt(document.getElementById('addInv').value) || 0;
         
         const blueCTMin = parseInt(document.getElementById('blueCT').value) || 7;
         const whiteCTMin = parseInt(document.getElementById('whiteCT').value) || 5;
         
-        const blueOpenReduce = parseInt(document.getElementById('blueOpenReduce').value) || 29;
-        const whiteOpenReduce = parseInt(document.getElementById('whiteOpenReduce').value) || 55;
-        const blueMaxAdd = parseInt(document.getElementById('blueMax').value) || 7;
-        const whiteMaxAdd = parseInt(document.getElementById('whiteMax').value) || 4;
+        const blueOpenReduce = parseInt(document.getElementById('blueOpenReduce').value) || 0;
+        const whiteOpenReduce = parseInt(document.getElementById('whiteOpenReduce').value) || 0;
+        const blueMaxAdd = parseInt(document.getElementById('blueMax').value) || 0;
+        const whiteMaxAdd = parseInt(document.getElementById('whiteMax').value) || 0;
         
         const totalInv = 20 + addInv;
         const totalWhiteStorage = 5 + whiteMaxAdd;
@@ -396,8 +395,13 @@
         let currentSeconds = 0;
         let inventoryCount = 0; 
 
-        let whiteStorageQueue = [];
-        let blueStorageQueue = [];
+        // インベントリ満タン「前」に使う開封待ちキュー
+        let whiteOpenQueue = [];
+        let blueOpenQueue = [];
+
+        // インベントリ満タン「後」に使う保管枠のスタック数
+        let whiteStorageCount = 0;
+        let blueStorageCount = 0;
 
         let invLimitSec = Infinity;
         let whiteLimitSec = Infinity;
@@ -405,60 +409,79 @@
 
         let lastBlueDropTime = -blueCoolDown; 
 
-        whiteStorageQueue.push(actualWhiteOpen);
+        // 初期状態で白箱が1個開封中
+        whiteOpenQueue.push(actualWhiteOpen);
 
-        while (currentSeconds < 172800) {
+        while (currentSeconds < 172800) { // 最大48時間回す
             currentSeconds++;
 
-            if (whiteStorageQueue.length > 0) {
-                whiteStorageQueue[0]--;
-            }
-            if (blueStorageQueue.length > 0) {
-                blueStorageQueue[0]--;
-            }
+            // --- 1. インベントリが埋まる前の処理 ---
+            if (invLimitSec === Infinity) {
+                // 開封タイマーを1秒進める
+                if (whiteOpenQueue.length > 0) whiteOpenQueue[0]--;
+                if (blueOpenQueue.length > 0) blueOpenQueue[0]--;
 
-            if (whiteStorageQueue.length > 0 && whiteStorageQueue[0] <= 0) {
-                if (inventoryCount < totalInv) {
-                    whiteStorageQueue.shift(); 
-                    inventoryCount++; 
-                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = currentSeconds;
+                // 白箱の開封完了判定
+                if (whiteOpenQueue.length > 0 && whiteOpenQueue[0] <= 0) {
+                    whiteOpenQueue.shift();
+                    inventoryCount++;
+                    if (inventoryCount >= totalInv) invLimitSec = currentSeconds;
                 }
-            }
 
-            if (blueStorageQueue.length > 0 && blueStorageQueue[0] <= 0) {
-                if (inventoryCount < totalInv) {
-                    blueStorageQueue.shift(); 
-                    inventoryCount++; 
-                    if (inventoryCount >= totalInv && invLimitSec === Infinity) invLimitSec = currentSeconds;
+                // 青箱の開封完了判定
+                if (blueOpenQueue.length > 0 && blueOpenQueue[0] <= 0) {
+                    blueOpenQueue.shift();
+                    inventoryCount++;
+                    if (inventoryCount >= totalInv) invLimitSec = currentSeconds;
                 }
-            }
 
-            if (currentSeconds > 0 && currentSeconds % whiteCoolDown === 0) {
-                if (whiteStorageQueue.length < totalWhiteStorage) {
-                    whiteStorageQueue.push(actualWhiteOpen);
-                } else {
-                    if (whiteLimitSec === Infinity) whiteLimitSec = currentSeconds;
+                // 時間経過による白箱のドロップ判定（開封待ちに突っ込む）
+                if (currentSeconds > 0 && currentSeconds % whiteCoolDown === 0) {
+                    whiteOpenQueue.push(actualWhiteOpen);
                 }
-            }
 
-            if (currentSeconds > 0 && currentSeconds % clearTime === 0) {
-                if (currentSeconds - lastBlueDropTime >= blueCoolDown) {
-                    if (blueStorageQueue.length < totalBlueStorage) {
-                        blueStorageQueue.push(actualBlueOpen);
+                // ステージクリアによる青箱のドロップ判定（開封待ちに突っ込む）
+                if (currentSeconds > 0 && currentSeconds % clearTime === 0) {
+                    if (currentSeconds - lastBlueDropTime >= blueCoolDown) {
+                        blueOpenQueue.push(actualBlueOpen);
                         lastBlueDropTime = currentSeconds;
-                    } else {
-                        if (blueLimitSec === Infinity) blueLimitSec = currentSeconds;
+                    }
+                }
+            } 
+            // --- 2. インベントリが埋まった後の処理 ---
+            else {
+                // 白箱の挙動：300秒（5分）経つごとに、無条件で保管枠に1個スタック
+                if (currentSeconds > 0 && currentSeconds % whiteCoolDown === 0) {
+                    if (whiteStorageCount < totalWhiteStorage) {
+                        whiteStorageCount++;
+                        if (whiteStorageCount >= totalWhiteStorage && whiteLimitSec === Infinity) {
+                            whiteLimitSec = currentSeconds;
+                        }
+                    }
+                }
+
+                // 青箱の挙動：クリア時間（200秒など）ごとにCTをチェックして保管枠に1個スタック
+                if (currentSeconds > 0 && currentSeconds % clearTime === 0) {
+                    if (currentSeconds - lastBlueDropTime >= blueCoolDown) {
+                        if (blueStorageCount < totalBlueStorage) {
+                            blueStorageCount++;
+                            lastBlueDropTime = currentSeconds;
+                            if (blueStorageCount >= totalBlueStorage && blueLimitSec === Infinity) {
+                                blueLimitSec = currentSeconds;
+                            }
+                        }
                     }
                 }
             }
 
+            // すべての限界点が決まったらループを抜ける
             if (invLimitSec !== Infinity && whiteLimitSec !== Infinity && blueLimitSec !== Infinity) break;
         }
 
         const now = new Date();
         document.getElementById('startTimeLog').innerText = `計測開始時刻 ➔ ${formatDate(now)}`;
 
-        // 正しく連動させて出力
+        // 各要素を対応する画面表示に正しくマッピング
         renderRow(now, invLimitSec, 'invDisplay', 'invHint');
         renderRow(now, blueLimitSec, 'blueDisplay', 'blueHint');
         renderRow(now, whiteLimitSec, 'whiteDisplay', 'whiteHint');
