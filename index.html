@@ -26,7 +26,10 @@
             margin: 0;
             padding: 8px;
             display: flex;
-            justify-content: center;
+            justify-content: center; /* 初期状態は中央寄せ */
+            min-height: 100vh;
+            box-sizing: border-box;
+            padding-bottom: 60px; /* 下部操作パネルと被らないための余白 */
         }
 
         .container {
@@ -38,6 +41,7 @@
             box-shadow: 0 8px 32px rgba(0,0,0,0.6);
             border: 1px solid #1e2235;
             box-sizing: border-box;
+            align-self: flex-start; /* 上部に固定して寄せる */
         }
 
         h1 {
@@ -227,6 +231,57 @@
         .panel-inv .time-stamp { color: #93c5fd; }
         .panel-white .time-stamp { color: #fdba74; }
         .panel-blue .time-stamp { color: #f472b6; }
+
+        /* --- PC限定 配置切り替えコントローラー --- */
+        .position-controller {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #141622;
+            border: 1px solid #222538;
+            border-radius: 20px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+        }
+
+        .pos-btn {
+            background-color: #1c1e2e;
+            border: 1px solid transparent;
+            color: var(--text-sub);
+            font-size: 11px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.1s;
+            outline: none;
+        }
+
+        .pos-btn:hover {
+            color: white;
+            background-color: #26293f;
+        }
+
+        .pos-btn.active {
+            background-color: var(--accent-cyan);
+            color: white;
+            box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+        }
+
+        /* 画面幅が768px未満（スマホ・タブレット等）の時は配置ボタンを非表示にする */
+        @media (max-width: 767px) {
+            .position-controller {
+                display: none;
+            }
+            body {
+                padding-bottom: 8px; /* スマホ時は下部余白を戻す */
+                justify-content: center !important; /* スマホは中央固定 */
+            }
+        }
     </style>
 </head>
 <body>
@@ -347,6 +402,12 @@
     </div>
 </div>
 
+<div class="position-controller">
+    <button class="pos-btn" id="posLeft" onclick="changePosition('flex-start', 'posLeft')">左寄せ</button>
+    <button class="pos-btn active" id="posCenter" onclick="changePosition('center', 'posCenter')">中央</button>
+    <button class="pos-btn" id="posRight" onclick="changePosition('flex-end', 'posRight')">右寄せ</button>
+</div>
+
 <script>
     const inputIds = [
         'clearTime', 'addInv', 
@@ -368,7 +429,34 @@
                 localStorage.setItem('tbh_timer_' + id, inputEl.value);
             });
         });
+
+        // 保存された位置設定があれば復元
+        const savedPos = localStorage.getItem('tbh_timer_position');
+        const savedBtnId = localStorage.getItem('tbh_timer_pos_btn_id');
+        if (savedPos && savedBtnId) {
+            changePosition(savedPos, savedBtnId);
+        }
     });
+
+    // 配置切り替え関数
+    function changePosition(justifyContentValue, clickedBtnId) {
+        document.body.style.justifyContent = justifyContentValue;
+        
+        // アクティブクラスのリセット
+        document.querySelectorAll('.pos-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // クリックされたボタンをアクティブ化
+        const targetBtn = document.getElementById(clickedBtnId);
+        if (targetBtn) {
+            targetBtn.classList.add('active');
+        }
+
+        // 設定のローカルストレージ保存
+        localStorage.setItem('tbh_timer_position', justifyContentValue);
+        localStorage.setItem('tbh_timer_pos_btn_id', clickedBtnId);
+    }
 
     function calculateLimitTime() {
         const clearTime = parseInt(document.getElementById('clearTime').value) || 65;
